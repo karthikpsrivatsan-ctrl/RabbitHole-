@@ -5,15 +5,18 @@ const db = chrome.storage.local
 const chooser = $('importFile'),
   modal = $('importPreview'),
   apply = $('applyImport')
-let pending = []
+let pending = [],
+  generation = 0
 $('pickImport').onclick = () => chooser.click()
 $('cancelImport').onclick = () => modal.close()
 modal.onclose = () => {
+  generation++
   pending = []
 }
 chooser.onchange = async () => {
   const file = chooser.files[0]
   if (!file) return
+  const ticket = ++generation
   chooser.value = ''
   apply.disabled = true
   $('importDetails').textContent = ''
@@ -23,6 +26,7 @@ chooser.onchange = async () => {
     if (file.size > 64 * 1024 * 1024) throw Error('Choose a backup under 64 MB.')
     const records = parseBackup(await file.text())
     const plan = planImport(records, await db.get())
+    if (ticket !== generation) return
     pending = plan.added
     $('importMessage').textContent =
       pending.length +
@@ -47,13 +51,17 @@ chooser.onchange = async () => {
     $('importDetails').textContent = details.join('\n')
     apply.disabled = !pending.length
   } catch (e) {
+    if (ticket !== generation) return
     $('importMessage').textContent = 'Cannot read backup. ' + e.message
   }
 }
 apply.onclick = async () => {
+  const records = pending,
+    ticket = generation
   apply.disabled = true
   try {
-    const result = await writeLock(() => importNew(db, pending))
+    const result = await writeLock(() => importNew(db, records))
+    if (ticket !== generation) return
     $('importMessage').textContent =
       'Imported ' +
       result.added.length +
@@ -62,6 +70,7 @@ apply.onclick = async () => {
       '.'
     pending = []
   } catch (e) {
+    if (ticket !== generation) return
     $('importMessage').textContent = 'Import failed. ' + e.message
     apply.disabled = false
   }
