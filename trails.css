@@ -210,3 +210,8 @@ nav a:hover {
     flex-basis: calc(100% - 50px);
   }
 }
+
+.history-limit {
+  color: var(--meta);
+  font-size: 14px;
+}

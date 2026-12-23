@@ -2,7 +2,7 @@
 
 Save the useful part of a page and return without the feed.
 
-## Try v0.6.0 on Chrome desktop
+## Try v0.7.0 on Chrome desktop
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
@@ -16,7 +16,7 @@ In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select
 
 ## Limits and privacy
 
-Chrome history is optional. The extension reads on opening Trails with permission or requesting dates. No background tracking or analytics. Results are held in page memory. Sessions are estimates split at local midnight or gaps longer than 20 minutes. Each lookup considers up to 1,000 URLs. Narrow the dates if needed. Searches match all words on an individual page title and URL. Page content and deleted history are unavailable.
+Chrome history is optional. Chrome normally keeps about 90 days of history. Deleted and incognito visits are unavailable. New tabs can lack a recorded parent, so they may appear separately. Reloads are hidden and their recorded links are followed. The vertical map caps indentation after four levels and names deeper parents. The extension reads on opening Trails with permission or requesting dates. No background tracking or analytics. Results are held in page memory. Sessions are estimates split at local midnight or gaps longer than 20 minutes. Each lookup considers up to 1,000 URLs. Narrow the dates if needed. Searches match all words on an individual page title and URL. Page content and deleted history are unavailable.
 
 The library uses local Chrome storage. Export JSON before removing the extension. Exports can contain private URLs and notes. Import accepts old JSON arrays and versioned backups. It adds new IDs only and skips invalid records, repeated IDs and conflicts. Keep the library open to undo a deletion within ten seconds. No cloud backups. Restoring opens live HTTP(S) links in a new group. Social saves preserve available text and links, not copies of media.
 
