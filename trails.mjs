@@ -1,3 +1,4 @@
+import { saveWithReview } from './duplicate.mjs'
 import { restoreTabs } from './actions.mjs'
 import { readRange, match, forest } from './history.mjs'
 let mapMode = false
@@ -180,7 +181,7 @@ function draw(page = 0) {
 async function save(data, b) {
   try {
     const id = crypto.randomUUID()
-    await chrome.storage.local.set({ [id]: { id, date: Date.now(), ...data } })
+    if (!(await saveWithReview({ id, date: Date.now(), ...data }))) return
     b.textContent = 'Saved ✓'
     b.disabled = true
   } catch (e) {

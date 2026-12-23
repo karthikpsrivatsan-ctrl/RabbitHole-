@@ -1,3 +1,4 @@
+import { saveWithReview } from './duplicate.mjs'
 import { capturePage, summary, linkLabel } from './capture.mjs'
 import { capturePreview } from './social.js'
 import { reviewTabs } from './permissions.mjs'
@@ -117,7 +118,11 @@ $('capture').onsubmit = async (e) => {
   $('save').disabled = true
   if (m === 'page') item.image = await capturePreview(active.id, item.url)
   try {
-    await db.set({ [id]: item })
+    if (!(await saveWithReview(item))) {
+      $('status').textContent = 'Cancelled.'
+      $('save').disabled = false
+      return
+    }
     $('status').textContent = 'Saved to this device.'
     setTimeout(() => window.close(), 750)
   } catch (err) {

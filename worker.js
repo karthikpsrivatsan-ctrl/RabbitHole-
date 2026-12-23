@@ -1,3 +1,4 @@
+import { persist } from './saves.mjs'
 import { linkTitle, highlight } from './capture.mjs'
 import { capturePreview } from './social.js'
 chrome.runtime.onInstalled.addListener(async () => {
@@ -26,7 +27,18 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (url === tab.url) item.image = await capturePreview(tab.id, url)
   let text = '✓'
   try {
-    await chrome.storage.local.set({ [id]: item })
+    const result = await persist(item)
+    if (result.existing) {
+      const key = 'review:' + item.id
+      await chrome.storage.session.set({ [key]: item })
+      try {
+        await chrome.tabs.create({ url: chrome.runtime.getURL('review.html#' + item.id) })
+      } catch (e) {
+        await chrome.storage.session.remove(key)
+        throw e
+      }
+      text = '?'
+    }
   } catch {
     text = '!'
   }
