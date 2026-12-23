@@ -2,11 +2,25 @@ import { saveWithReview } from './duplicate.mjs'
 import { restoreTabs } from './actions.mjs'
 import { readRange, match, forest, walk } from './history.mjs'
 let mapMode = false
+function icon(b, name, path) {
+  b.className = 'map-action'
+  b.title = name
+  b.setAttribute('aria-label', name)
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  const shape = document.createElementNS(ns, 'path')
+  shape.setAttribute('d', path)
+  svg.append(shape)
+  b.replaceChildren(svg)
+}
 function renderMap(map, roots) {
   const containers = new Map()
   for (const { node, parent, depth } of walk(roots)) {
     const wrap = make('div', '', 'branch')
     const card = row(node.r)
+    icon(card.querySelector('button'), 'Save ' + node.r.title, 'M6 3h12v18l-6-4-6 4Z')
     wrap.append(card)
     const container = parent ? containers.get(parent) : map
     container.append(wrap)
@@ -24,14 +38,16 @@ function renderMap(map, roots) {
       containers.set(node, children)
       const toggle = button('−', () => {
         children.hidden = !children.hidden
-        toggle.textContent = children.hidden ? '+' : '−'
+        toggle.title = (children.hidden ? 'Expand ' : 'Collapse ') + node.r.title
+        toggle.setAttribute('aria-label', toggle.title)
         toggle.setAttribute('aria-expanded', String(!children.hidden))
       })
-      toggle.setAttribute('aria-label', 'Toggle related visits')
+      icon(toggle, 'Collapse ' + node.r.title, 'M6 9l6 6 6-6')
       toggle.setAttribute('aria-expanded', 'true')
       const reviewButton = button('Review branch', () =>
         review(Array.from(walk([node]), (entry) => entry.node.r)),
       )
+      icon(reviewButton, 'Review branch · ' + node.r.title, 'M4 4h10v10H4z M18 9h2v11H9v-2')
       card.prepend(toggle)
       card.append(reviewButton)
       wrap.append(children)
@@ -195,10 +211,14 @@ async function save(data, b) {
   try {
     const id = crypto.randomUUID()
     if (!(await saveWithReview({ id, date: Date.now(), ...data }))) return
-    b.textContent = 'Saved ✓'
+    if (b.classList.contains('map-action')) icon(b, 'Saved', 'M4 12l5 5 11-11')
+    else b.textContent = 'Saved ✓'
     b.disabled = true
   } catch (e) {
-    b.textContent = e.message
+    if (b.classList.contains('map-action')) {
+      b.title = e.message
+      $('status').textContent = e.message
+    } else b.textContent = e.message
   }
 }
 function row(r) {
