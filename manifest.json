@@ -7,5 +7,5 @@
   "permissions": ["favicon", "activeTab", "scripting", "storage", "tabGroups", "contextMenus"],
   "icons": { "128": "rabbit.png" },
   "action": { "default_popup": "popup.html" },
-  "background": { "service_worker": "worker.js" }
+  "background": { "service_worker": "worker.js", "type": "module" }
 }

@@ -7,7 +7,8 @@
   <nav>
     <button id="home">Home</button><button id="archive">Archive</button
     ><a href="trails.html">Trails</a><button id="previews">Thumbnails</button
-    ><button id="export">Export</button>
+    ><button id="export">Export</button><button id="pickImport">Import</button
+    ><input id="importFile" hidden type="file" accept=".json,application/json" />
   </nav>
 </header>
 <main>
@@ -32,6 +33,15 @@
   </section>
   <button id="original"></button>
 </dialog>
-<script src="social.js"></script>
+<dialog id="importPreview" aria-labelledby="importTitle">
+  <h2 id="importTitle">Import library</h2>
+  <p id="importMessage" role="status"></p>
+  <p id="importDetails" style="white-space: pre-line"></p>
+  <section class="toolbar">
+    <button id="cancelImport">Close</button
+    ><button id="applyImport" class="primary">Import new saves</button>
+  </section>
+</dialog>
+<script type="module" src="import.js"></script>
 <script src="visuals.js"></script>
 <script type="module" src="library.js"></script>

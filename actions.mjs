@@ -11,7 +11,11 @@ export function deleteRecord(db, item) {
 }
 
 export function exportJSON(items) {
-  return JSON.stringify(items, null, 2)
+  return JSON.stringify(
+    { app: 'RabbitHole', schemaVersion: 1, exportedAt: new Date().toISOString(), items },
+    null,
+    2,
+  )
 }
 
 export async function restoreTabs(api, item) {

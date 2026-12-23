@@ -1,3 +1,4 @@
+import { previewURL } from './social.js'
 import { saveRecord, deleteRecord, exportJSON, restoreTabs } from './actions.mjs'
 const $ = (id) => document.getElementById(id),
   db = chrome.storage.local,
@@ -131,7 +132,7 @@ $('q').oninput = $('collection').onchange = () => {
   draw()
 }
 window.onkeydown = (e) => {
-  if (!dialog.open && (e.ctrlKey || e.metaKey) && e.key === 'k') {
+  if (!document.querySelector('dialog[open]') && (e.ctrlKey || e.metaKey) && e.key === 'k') {
     e.preventDefault()
     $('q').focus()
   }
@@ -145,7 +146,9 @@ function focusItem(x) {
   $('memo').value = x.note || ''
   $('folder').value = x.folder || ''
   $('links').replaceChildren(
-    ...(x.tabs || []).map((t) => btn(t.title + ' ↗', () => chrome.tabs.create({ url: t.url }))),
+    ...(x.tabs || []).map((t) =>
+      btn((t.title || t.url) + ' ↗', () => chrome.tabs.create({ url: t.url })),
+    ),
   )
   $('update').onclick = async () => {
     await saveRecord(db, { ...x, note: $('memo').value.trim(), folder: $('folder').value.trim() })

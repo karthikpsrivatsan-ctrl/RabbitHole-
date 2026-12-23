@@ -1,3 +1,4 @@
+import { capturePreview } from './social.js'
 import { reviewTabs } from './permissions.mjs'
 const $ = (id) => document.getElementById(id)
 const db = chrome.storage.local

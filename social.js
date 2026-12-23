@@ -9,7 +9,7 @@ const providers = [
   [['facebook.com'], ['fbcdn.net']],
 ]
 const belongs = (host, domains) => domains.some((d) => host === d || host.endsWith('.' + d))
-function previewURL(url, image) {
+export function previewURL(url, image) {
   try {
     const u = new URL(url)
     if (belongs(u.hostname, ['youtube.com', 'youtu.be'])) {
@@ -38,7 +38,7 @@ function previewURL(url, image) {
   } catch {}
   return ''
 }
-async function capturePreview(tabId, url) {
+export async function capturePreview(tabId, url) {
   if (!providers.some(([sites]) => belongs(new URL(url).hostname, sites))) return ''
   try {
     const [{ result }] = await chrome.scripting.executeScript({

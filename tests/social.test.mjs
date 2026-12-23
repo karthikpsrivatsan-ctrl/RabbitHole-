@@ -1,11 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import vm from 'node:vm'
-import fs from 'node:fs'
-const preview = vm.runInNewContext(
-  fs.readFileSync(new URL('../social.js', import.meta.url), 'utf8') + ';previewURL',
-  { URL },
-)
+import { previewURL as preview } from '../social.js'
 test('YouTube timestamps, short links and Shorts resolve to the same thumbnail', () => {
   for (const url of [
     'https://youtu.be/12345678901',

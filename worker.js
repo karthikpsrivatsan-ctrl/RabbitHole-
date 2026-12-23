@@ -1,4 +1,4 @@
-importScripts('social.js')
+import { capturePreview } from './social.js'
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
   chrome.contextMenus.create({
