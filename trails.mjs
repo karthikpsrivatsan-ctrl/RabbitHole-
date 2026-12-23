@@ -1,4 +1,28 @@
-import {readRange,match} from './history.mjs'
+import {readRange,match,forest} from './history.mjs'
+let mapMode=false
+function branch(node){
+ const wrap=make('div','','branch')
+ const card=row(node.r)
+ wrap.append(card)
+ if(node.children.length){
+  const children=make('div','','children')
+  const toggle=button('−',()=>{
+   children.hidden=!children.hidden
+   toggle.textContent=children.hidden?'+':'−'
+   toggle.setAttribute('aria-expanded',String(!children.hidden))
+  })
+  toggle.setAttribute('aria-label','Toggle related visits')
+  toggle.setAttribute('aria-expanded','true')
+  const reviewButton=button('Review branch',()=>{
+   const collect=n=>[n.r,...n.children.flatMap(collect)]
+   review(collect(node))
+  })
+  card.append(toggle,reviewButton)
+  children.append(...node.children.map(branch))
+  wrap.append(children)
+ }
+ return wrap
+}
 const $=id=>document.getElementById(id)
 const permission={permissions:['history']}
 const modal=document.querySelector('dialog')
@@ -73,7 +97,23 @@ function draw(page=0){
   const bar=make('section')
   bar.append(make('h2',day(current[0])+' · '+clock(current[0])+' – '+clock(current.at(-1))),button('Review '+current.length+' visits',()=>review(current)))
   root.append(bar)
-  for(const r of current)root.append(row(r))
+  const controls=make('div')
+  for(const name of ['Timeline','Journey map']){
+   const b=button(name,()=>{mapMode=name==='Journey map';draw()})
+   b.setAttribute('aria-pressed',String(mapMode===(name==='Journey map')))
+   controls.append(b)
+  }
+  root.append(controls)
+  if(mapMode){
+   root.append(make('p','Lines show recorded referrals. Separate roots have no known parent in this session.'))
+   const map=make('div','','map')
+   map.append(...forest(current).map(branch))
+   root.append(map)
+  }else{
+   const timeline=make('div','','timeline')
+   for(const r of current)timeline.append(row(r))
+   root.append(timeline)
+  }
   return
  }
  const filtered=groups.filter(g=>g.some(matches))
