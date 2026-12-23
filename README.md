@@ -1,9 +1,9 @@
 # RabbitHole-
 An extension to - Save what matters. Find what you forgot. Retrace how you got there.
 
-## Try v0.3 on Chrome desktop
+## Try v0.4 on Chrome desktop
 
-In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use v0.1 from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
+In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
 - Highlight text and right-click to save a passage, or use the popup for a page, pasted link, tab group or window.
 - Open Library → Trails. Connect history only if you want to retrace past visits. Pick dates and click Show visits. Search titles and URLs, then explore a session.
@@ -25,3 +25,7 @@ Run `node --test tests/*.mjs` with a current Node.js installation. The fixtures 
 Site icons use Chrome’s favicon service. Library → Thumbnails enables remote images for Summary and Grid. Compact and Trails keep icons only. Preview requests omit the referring page but reveal your IP and the requested image to the platform. No remote social thumbnails load by default.
 
 YouTube video links can show a preview even on old saves. Saving an open Instagram, X, Reddit, Facebook or LinkedIn page can store its social image URL when available. That URL may expire or contain tokens and is included in local exports. Pasted links and older saves on those platforms may lack images. Metadata may identify the platform rather than a specific post.
+
+## Appearance in v0.4
+
+Use the sun or moon in the popup, library or Trails header. Choose System to follow your device (the default), Light for Paper (#FAFAFA) or Dark for Charcoal (#232323). Your choice updates other open RabbitHole pages and persists in this browser profile. It stays separate from your library and JSON exports. No additional permissions are needed.
