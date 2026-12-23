@@ -55,3 +55,8 @@ test('long branches retain depth and parent context without recursive traversal'
   assert.equal(order.at(-1).depth, 2999)
   assert.equal(order.at(-1).parent.r.visitId, '2999')
 })
+
+test('a new tab with no referring visit never attaches to the nearest visit', () => {
+  const first = { visitId: '2', referringVisitId: '0', url: 'https://example.test' }
+  assert.equal(forest([first, { ...first, visitId: '3', transition: 'link' }]).length, 2)
+})

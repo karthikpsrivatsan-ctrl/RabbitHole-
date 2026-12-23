@@ -169,7 +169,7 @@ function draw(page = 0) {
       root.append(
         make(
           'p',
-          'Lines show recorded referrals. Separate roots have no known parent in this session.',
+          'Lines follow recorded referrals. Chrome may omit the parent when you open a link in a new tab. Visits with no parent in this session appear separately.',
         ),
       )
       const map = make('div', '', 'map')
