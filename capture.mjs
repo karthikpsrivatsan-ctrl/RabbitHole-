@@ -1,3 +1,7 @@
+import { webURL } from './backup.mjs'
+export function highlight(text, frameUrl) {
+  return webURL(frameUrl) ? { text, frameUrl } : { text }
+}
 // Injected into the active tab. Keep this function self-contained.
 export function readPage() {
   const meta = (s) => document.querySelector(s)?.content
@@ -6,8 +10,12 @@ export function readPage() {
     meta('meta[name="description"]') ||
     document.querySelector('article p')?.innerText?.slice(0, 600) ||
     ''
+  let doc = document
+  while (doc.activeElement?.tagName === 'IFRAME' && doc.activeElement.contentDocument)
+    doc = doc.activeElement.contentDocument
   return {
-    selection: String(getSelection()).trim(),
+    frameUrl: doc === document ? undefined : doc.URL,
+    selection: String(doc.getSelection()).trim(),
     description,
     seconds: Math.floor(document.querySelector('video')?.currentTime || 0),
   }
@@ -20,7 +28,7 @@ export async function capturePage(api, active) {
       target: { tabId: active.id },
       func: readPage,
     })
-    if (result.selection) data.highlights = [{ text: result.selection }]
+    if (result.selection) data.highlights = [highlight(result.selection, result.frameUrl)]
     if (result.description) data.description = result.description
     const u = new URL(active.url)
     if (

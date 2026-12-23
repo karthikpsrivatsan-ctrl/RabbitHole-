@@ -43,7 +43,7 @@ function draw() {
           x.note,
           x.excerpt,
           x.description,
-          ...(x.highlights || []).map((h) => h.text),
+          ...(x.highlights || []).flatMap((h) => [h.text, h.frameUrl]),
           ...(x.moments || []),
           x.folder,
           ...(x.tabs || []).flatMap((y) => [y.title, y.url]),
@@ -149,7 +149,15 @@ function focusItem(x) {
   if (x.excerpt)
     content.append(el('small', 'Saved excerpt · origin unknown'), el('blockquote', x.excerpt))
   if (x.highlights?.length) content.append(el('small', 'Your highlights'))
-  for (const h of x.highlights || []) content.append(el('blockquote', h.text))
+  for (const h of x.highlights || []) {
+    content.append(el('blockquote', h.text))
+    if (h.frameUrl)
+      content.append(
+        btn('Frame source · ' + new URL(h.frameUrl).hostname + ' ↗', () =>
+          chrome.tabs.create({ url: h.frameUrl }),
+        ),
+      )
+  }
   for (const seconds of x.moments || []) {
     const u = new URL(x.url)
     u.searchParams.set('t', seconds + 's')

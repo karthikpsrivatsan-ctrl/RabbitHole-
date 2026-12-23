@@ -35,3 +35,15 @@ test('link titles prefer actual text, with a readable fallback on restricted pag
     'Read me',
   )
 })
+
+test('iframe highlights keep both web addresses and reject invalid imported frame URLs', async () => {
+  const frameUrl = 'https://reader.test/'
+  const data = await capturePage(
+    { scripting: { executeScript: async () => [{ result: { selection: 'words', frameUrl } }] } },
+    page,
+  )
+  assert.equal(data.url, page.url)
+  assert.equal(data.highlights[0].frameUrl, frameUrl)
+  assert.ok(validRecord({ ...page, ...data }))
+  assert.ok(!validRecord({ ...page, highlights: [{ text: 'bad', frameUrl: 'data:,hi' }] }))
+})

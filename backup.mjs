@@ -47,7 +47,13 @@ export function validRecord(r) {
   if (
     'highlights' in r &&
     (!Array.isArray(r.highlights) ||
-      !r.highlights.every((h) => only(h, ['text']) && text(h.text) && h.text.trim()))
+      !r.highlights.every(
+        (h) =>
+          only(h, ['text', 'frameUrl']) &&
+          (!('frameUrl' in h) || webURL(h.frameUrl)) &&
+          text(h.text) &&
+          h.text.trim(),
+      ))
   )
     return false
   if (
