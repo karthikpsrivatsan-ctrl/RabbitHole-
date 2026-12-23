@@ -1,4 +1,4 @@
-import { capturePage, summary } from './capture.mjs'
+import { capturePage, summary, linkLabel } from './capture.mjs'
 import { capturePreview } from './social.js'
 import { reviewTabs } from './permissions.mjs'
 const $ = (id) => document.getElementById(id)
@@ -102,7 +102,7 @@ $('capture').onsubmit = async (e) => {
   if (m === 'page' || m === 'link') {
     item.url = m === 'page' ? pageData.url : $('url').value
     if (!/^https?:\/\//i.test(item.url)) return ($('status').textContent = 'Enter a web link.')
-    item.title ||= new URL(item.url).hostname
+    item.title ||= linkLabel(item.url)
     if (m === 'page') Object.assign(item, pageData)
   } else {
     item.tabs = [...document.querySelectorAll(':checked')]

@@ -1,3 +1,4 @@
+import { linkTitle } from './capture.mjs'
 import { capturePreview } from './social.js'
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
@@ -15,7 +16,10 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const item = {
     id,
     url,
-    title: url === tab.url ? tab.title : url,
+    title:
+      info.linkUrl && !info.selectionText
+        ? await linkTitle(chrome, tab.id, info.frameId, url)
+        : tab.title || new URL(url).hostname,
     ...(info.selectionText ? { highlights: [{ text: info.selectionText }] } : {}),
     date: Date.now(),
   }

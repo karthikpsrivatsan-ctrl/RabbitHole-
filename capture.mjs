@@ -45,3 +45,45 @@ export function summary(item) {
   if (item.description) return 'Page description · ' + item.description
   return item.tabs?.map((t) => t.title || t.url).join(' · ') || item.url
 }
+
+export function linkLabel(url) {
+  const u = new URL(url)
+  const slug = u.pathname.split('/').filter(Boolean).at(-1) || ''
+  let label = slug
+  try {
+    label = decodeURIComponent(slug)
+  } catch {
+    /* malformed percent escapes */
+  }
+  label = label.replace(/[-_]+/g, ' ').trim()
+  const host = u.hostname.replace(/^www\./, '')
+  return label ? label + ' · ' + host : host
+}
+
+export async function linkTitle(api, tabId, frameId, url) {
+  try {
+    const [{ result }] = await api.scripting.executeScript({
+      target: { tabId, frameIds: [frameId ?? 0] },
+      args: [url],
+      func: (href) => {
+        const links = Array.from(document.links).filter((a) => a.href === href)
+        const anchor =
+          links.find((a) => a.matches(':hover') || a === document.activeElement) ||
+          (links.length === 1 ? links[0] : null)
+        return (
+          anchor?.innerText?.trim() ||
+          anchor?.getAttribute('aria-label') ||
+          anchor?.title ||
+          ''
+        )
+          .trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, 240)
+      },
+    })
+    if (result && result !== url) return result
+  } catch {
+    /* restricted or no longer available frame */
+  }
+  return linkLabel(url)
+}
