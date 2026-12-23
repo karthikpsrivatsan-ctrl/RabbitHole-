@@ -1,83 +1,212 @@
-const $=id=>document.getElementById(id),db=chrome.storage.local,dialog=document.querySelector('dialog')
-let items=[],all=false,page=0,view=localStorage.view||'Summary'
-function el(tag,s='',cls=''){const x=document.createElement(tag);x.textContent=s;x.className=cls;return x}
-function btn(s,fn){const b=el('button',s);b.onclick=fn;return b}
-const domain=x=>x.tabs?x.tabs.length+' tabs':new URL(x.url).hostname.replace(/^www\./,'')
-async function load(){
- items=Object.values(await db.get()).sort((a,b)=>b.date-a.date)
- const prev=$('collection').value
- $('collection').replaceChildren(new Option('All collections',''))
- for(const f of new Set(items.map(x=>x.folder).filter(Boolean)))$('collection').add(new Option(f,f))
- $('collection').value=prev
- draw()
+const $ = (id) => document.getElementById(id),
+  db = chrome.storage.local,
+  dialog = document.querySelector('dialog')
+let items = [],
+  all = false,
+  page = 0,
+  view = localStorage.view || 'Summary'
+function el(tag, s = '', cls = '') {
+  const x = document.createElement(tag)
+  x.textContent = s
+  x.className = cls
+  return x
 }
-function draw(){
- const terms=$('q').value.toLowerCase().trim().split(/\s+/),f=$('collection').value
- const list=items.filter(x=>(!f||x.folder===f)&&terms.every(t=>[x.url,x.title,x.note,x.excerpt,x.folder,...(x.tabs||[]).flatMap(y=>[y.title,y.url])].join(' ').toLowerCase().includes(t)))
- const recent=!all&&!terms[0]&&!f,n=recent?6:12
- page=Math.min(page,Math.max(0,Math.ceil(list.length/n)-1))
- $('count').textContent=recent?'Recent saves':list.length+' saves'
- const root=$('results');root.className=view;root.replaceChildren()
- $('views').replaceChildren(...['Summary','Grid','Compact'].map(v=>{const b=btn(v,()=>{view=localStorage.view=v;draw()});b.setAttribute('aria-pressed',v===view);return b}))
- if(!list.length)root.append(el('p',items.length?'No matching saves.':'Highlight a passage on a webpage and right-click → Save to RabbitHole.'))
- for(const x of list.slice(page*n,page*n+n)){
- const b=btn('',()=>focusItem(x)),mark=el('i',x.tabs?'▤':domain(x)[0].toUpperCase(),'tile')
+function btn(s, fn) {
+  const b = el('button', s)
+  b.onclick = fn
+  return b
+}
+const domain = (x) =>
+  x.tabs ? x.tabs.length + ' tabs' : new URL(x.url).hostname.replace(/^www\./, '')
+async function load() {
+  items = Object.values(await db.get()).sort((a, b) => b.date - a.date)
+  const prev = $('collection').value
+  $('collection').replaceChildren(new Option('All collections', ''))
+  for (const f of new Set(items.map((x) => x.folder).filter(Boolean)))
+    $('collection').add(new Option(f, f))
+  $('collection').value = prev
+  draw()
+}
+function draw() {
+  const terms = $('q').value.toLowerCase().trim().split(/\s+/),
+    f = $('collection').value
+  const list = items.filter(
+    (x) =>
+      (!f || x.folder === f) &&
+      terms.every((t) =>
+        [
+          x.url,
+          x.title,
+          x.note,
+          x.excerpt,
+          x.folder,
+          ...(x.tabs || []).flatMap((y) => [y.title, y.url]),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(t),
+      ),
+  )
+  const recent = !all && !terms[0] && !f,
+    n = recent ? 6 : 12
+  page = Math.min(page, Math.max(0, Math.ceil(list.length / n) - 1))
+  $('count').textContent = recent ? 'Recent saves' : list.length + ' saves'
+  const root = $('results')
+  root.className = view
+  root.replaceChildren()
+  $('views').replaceChildren(
+    ...['Summary', 'Grid', 'Compact'].map((v) => {
+      const b = btn(v, () => {
+        view = localStorage.view = v
+        draw()
+      })
+      b.setAttribute('aria-pressed', v === view)
+      return b
+    }),
+  )
+  if (!list.length)
+    root.append(
+      el(
+        'p',
+        items.length
+          ? 'No matching saves.'
+          : 'Highlight a passage on a webpage and right-click → Save to RabbitHole.',
+      ),
+    )
+  for (const x of list.slice(page * n, page * n + n)) {
+    const b = btn('', () => focusItem(x)),
+      mark = el('i', x.tabs ? '▤' : domain(x)[0].toUpperCase(), 'tile')
 
- const info=el('div')
- info.append(el('small',domain(x)+'   ·   '+new Date(x.date).toLocaleDateString()+(x.folder?'   /   '+x.folder:'')),el('h3',x.title),el('span',x.note||x.excerpt||x.tabs?.map(t=>t.title).join(' · ')||x.url,'summary'))
- if(x.url)info.firstChild.prepend(siteIcon(x.url))
- thumbnail(mark,x);b.append(mark,info);root.append(b)
- }
- const p=$('pages');p.replaceChildren()
- if(recent&&list.length)p.append(btn('View all saves →',()=>go(true)))
- if(page)p.append(btn('← Previous',()=>{page--;draw()}))
- if(!recent&&(page+1)*n<list.length)p.append(btn('Next →',()=>{page++;draw()}))
+    const info = el('div')
+    info.append(
+      el(
+        'small',
+        domain(x) +
+          '   ·   ' +
+          new Date(x.date).toLocaleDateString() +
+          (x.folder ? '   /   ' + x.folder : ''),
+      ),
+      el('h3', x.title),
+      el(
+        'span',
+        x.note || x.excerpt || x.tabs?.map((t) => t.title).join(' · ') || x.url,
+        'summary',
+      ),
+    )
+    if (x.url) info.firstChild.prepend(siteIcon(x.url))
+    thumbnail(mark, x)
+    b.append(mark, info)
+    root.append(b)
+  }
+  const p = $('pages')
+  p.replaceChildren()
+  if (recent && list.length) p.append(btn('View all saves →', () => go(true)))
+  if (page)
+    p.append(
+      btn('← Previous', () => {
+        page--
+        draw()
+      }),
+    )
+  if (!recent && (page + 1) * n < list.length)
+    p.append(
+      btn('Next →', () => {
+        page++
+        draw()
+      }),
+    )
 }
-function go(a){all=a;page=0;$('q').value='';$('collection').value='';draw()}
-$('home').onclick=()=>go(false);$('archive').onclick=()=>go(true)
-$('q').oninput=$('collection').onchange=()=>{page=0;draw()}
-onkeydown=e=>{if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('q').focus()}}
-$('close').onclick=()=>dialog.close()
-function focusItem(x){
- $('source').textContent=domain(x);if(x.url)document.getElementById('source').prepend(siteIcon(x.url));$('heading').textContent=x.title
- $('text').textContent=x.excerpt||'';$('memo').value=x.note||'';$('folder').value=x.folder||''
- $('links').replaceChildren(...(x.tabs||[]).map(t=>btn(t.title+' ↗',()=>chrome.tabs.create({url:t.url}))))
- $('update').onclick=async()=>{await db.set({[x.id]:{...x,note:$('memo').value.trim(),folder:$('folder').value.trim()}});dialog.close()}
- $('delete').onclick=async()=>{if(confirm('Delete this save permanently?')){await db.remove(x.id);dialog.close()}}
- $('original').textContent=x.tabs?'Restore as new tab group ↗':'Open original ↗'
- $('original').onclick=async()=>{
- if(!x.tabs)return chrome.tabs.create({url:x.url})
- const tabIds=[]
- for(const t of x.tabs)tabIds.push((await chrome.tabs.create({url:t.url,active:false})).id)
- const id=await chrome.tabs.group({tabIds})
- await chrome.tabGroups.update(id,{title:x.title,color:x.color||'purple'})
- dialog.close()
- }
- dialog.showModal()
+function go(a) {
+  all = a
+  page = 0
+  $('q').value = ''
+  $('collection').value = ''
+  draw()
 }
-$('export').onclick=()=>{
- const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}));a.download='RabbitHole.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+$('home').onclick = () => go(false)
+$('archive').onclick = () => go(true)
+$('q').oninput = $('collection').onchange = () => {
+  page = 0
+  draw()
+}
+onkeydown = (e) => {
+  if (!dialog.open && (e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault()
+    $('q').focus()
+  }
+}
+$('close').onclick = () => dialog.close()
+function focusItem(x) {
+  $('source').textContent = domain(x)
+  if (x.url) document.getElementById('source').prepend(siteIcon(x.url))
+  $('heading').textContent = x.title
+  $('text').textContent = x.excerpt || ''
+  $('memo').value = x.note || ''
+  $('folder').value = x.folder || ''
+  $('links').replaceChildren(
+    ...(x.tabs || []).map((t) => btn(t.title + ' ↗', () => chrome.tabs.create({ url: t.url }))),
+  )
+  $('update').onclick = async () => {
+    await db.set({
+      [x.id]: { ...x, note: $('memo').value.trim(), folder: $('folder').value.trim() },
+    })
+    dialog.close()
+  }
+  $('delete').onclick = async () => {
+    if (confirm('Delete this save permanently?')) {
+      await db.remove(x.id)
+      dialog.close()
+    }
+  }
+  $('original').textContent = x.tabs ? 'Restore as new tab group ↗' : 'Open original ↗'
+  $('original').onclick = async () => {
+    if (!x.tabs) return chrome.tabs.create({ url: x.url })
+    const tabIds = []
+    for (const t of x.tabs)
+      tabIds.push((await chrome.tabs.create({ url: t.url, active: false })).id)
+    const id = await chrome.tabs.group({ tabIds })
+    await chrome.tabGroups.update(id, { title: x.title, color: x.color || 'purple' })
+    dialog.close()
+  }
+  dialog.showModal()
+}
+$('export').onclick = () => {
+  const a = el('a')
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }),
+  )
+  a.download = 'RabbitHole.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
 chrome.storage.onChanged.addListener(load)
 load()
-function toggleLabel(){
- $('previews').textContent='Thumbnails · '+(localStorage.thumbs==='yes'?'On':'Off')
+function toggleLabel() {
+  $('previews').textContent = 'Thumbnails · ' + (localStorage.thumbs === 'yes' ? 'On' : 'Off')
 }
 toggleLabel()
-$('previews').onclick=()=>{
- const enabled=localStorage.thumbs==='yes'
- if(!enabled&&!confirm('Load social previews from platform image servers? They can see your IP and requested images. Compact view stays text-only with site icons.'))return
- localStorage.thumbs=enabled?'no':'yes'
- toggleLabel()
- draw()
+$('previews').onclick = () => {
+  const enabled = localStorage.thumbs === 'yes'
+  if (
+    !enabled &&
+    !confirm(
+      'Load social previews from platform image servers? They can see your IP and requested images. Compact view stays text-only with site icons.',
+    )
+  )
+    return
+  localStorage.thumbs = enabled ? 'no' : 'yes'
+  toggleLabel()
+  draw()
 }
-function thumbnail(mark,x){
- if(view==='Compact'||!x.url||localStorage.thumbs!=='yes')return
- const src=previewURL(x.url,x.image)
- if(!src)return
- const img=new Image()
- img.alt=''
- img.referrerPolicy='no-referrer'
- img.onload=()=>{if(img.naturalWidth>48)mark.replaceChildren(img)}
- img.src=src
+function thumbnail(mark, x) {
+  if (view === 'Compact' || !x.url || localStorage.thumbs !== 'yes') return
+  const src = previewURL(x.url, x.image)
+  if (!src) return
+  const img = new Image()
+  img.alt = ''
+  img.referrerPolicy = 'no-referrer'
+  img.onload = () => {
+    if (img.naturalWidth > 48) mark.replaceChildren(img)
+  }
+  img.src = src
 }

@@ -1,20 +1,27 @@
-import {test} from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {sessions,forest,readRange,match} from '../history.mjs'
-const url='https://example.org/gpu'
-const start=new Date(2026,0,1,10).getTime()
-const rows=[0,3,5,29].map((n,i)=>({visitTime:start+n*60000,visitId:String(i+1),referringVisitId:i?'1':'0'}))
-test('long gaps split sessions and visits are chronological',()=>{
- assert.deepEqual(sessions([...rows].reverse()),[[rows[3]],rows.slice(0,3)])
+import { sessions, forest, readRange, match } from '../history.mjs'
+const url = 'https://example.org/gpu'
+const start = new Date(2026, 0, 1, 10).getTime()
+const rows = [0, 3, 5, 29].map((n, i) => ({
+  visitTime: start + n * 60000,
+  visitId: String(i + 1),
+  referringVisitId: i ? '1' : '0',
+}))
+test('long gaps split sessions and visits are chronological', () => {
+  assert.deepEqual(sessions([...rows].reverse()), [[rows[3]], rows.slice(0, 3)])
 })
-test('only observed referrals produce edges',()=>{
- assert.equal(forest(rows)[0].children.length,3)
- assert.equal(forest(rows.slice(1)).length,3)
+test('only observed referrals produce edges', () => {
+  assert.equal(forest(rows)[0].children.length, 3)
+  assert.equal(forest(rows.slice(1)).length, 3)
 })
-test('repeated visits and exclusive date bound',async()=>{
- const api={search:async()=>[{url,title:'Tools'},{url:'chrome://history'}],getVisits:async()=>rows}
- const {groups}=await readRange(api,start,rows[3].visitTime,()=>true)
- assert.equal(groups[0].length,3)
- assert.ok(match(groups[0][0],'GPU tools'))
- assert.ok(!match(groups[0][0],'cpu'))
+test('repeated visits and exclusive date bound', async () => {
+  const api = {
+    search: async () => [{ url, title: 'Tools' }, { url: 'chrome://history' }],
+    getVisits: async () => rows,
+  }
+  const { groups } = await readRange(api, start, rows[3].visitTime, () => true)
+  assert.equal(groups[0].length, 3)
+  assert.ok(match(groups[0][0], 'GPU tools'))
+  assert.ok(!match(groups[0][0], 'cpu'))
 })

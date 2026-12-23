@@ -5,7 +5,8 @@
   "description": "Save the useful part of a page and return without the feed.",
   "optional_permissions": ["history"],
   "permissions": [
-    "favicon", "activeTab",
+    "favicon",
+    "activeTab",
     "scripting",
     "storage",
     "tabs",

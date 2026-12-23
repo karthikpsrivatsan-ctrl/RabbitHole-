@@ -15,7 +15,7 @@
   }
   apply()
   system.addEventListener('change', apply)
-  addEventListener('storage', event => {
+  addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) apply()
   })
   document.addEventListener('DOMContentLoaded', () => {
