@@ -56,6 +56,7 @@ $('capture').onsubmit=async e=>{
  if(m==='group')item.color=group.color
  }
  $('save').disabled=true
+ if(m==="page")item.image=await capturePreview(active.id,item.url)
  try{await db.set({[id]:item});$('status').textContent='Saved to this device.';setTimeout(()=>window.close(),750)}
  catch(err){$('status').textContent=err.message;$('save').disabled=false}
 }

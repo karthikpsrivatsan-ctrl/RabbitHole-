@@ -1,7 +1,7 @@
 # RabbitHole-
 An extension to - Save what matters. Find what you forgot. Retrace how you got there.
 
-## Try v0.2 on Chrome desktop
+## Try v0.3 on Chrome desktop
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use v0.1 from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
@@ -18,4 +18,10 @@ The library uses local Chrome storage. Export JSON before removing the extension
 
 ## Tests
 
-Run `node --test tests/history.test.mjs` with a current Node.js installation. The fixtures use synthetic history.
+Run `node --test tests/*.mjs` with a current Node.js installation. The fixtures use synthetic history.
+
+## Website icons and social previews
+
+Site icons use Chrome’s favicon service. Library → Thumbnails enables remote images for Summary and Grid. Compact and Trails keep icons only. Preview requests omit the referring page but reveal your IP and the requested image to the platform. No remote social thumbnails load by default.
+
+YouTube video links can show a preview even on old saves. Saving an open Instagram, X, Reddit, Facebook or LinkedIn page can store its social image URL when available. That URL may expire or contain tokens and is included in local exports. Pasted links and older saves on those platforms may lack images. Metadata may identify the platform rather than a specific post.

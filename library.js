@@ -26,7 +26,7 @@ function draw(){
  const info=el('div')
  info.append(el('small',domain(x)+'   ·   '+new Date(x.date).toLocaleDateString()+(x.folder?'   /   '+x.folder:'')),el('h3',x.title),el('span',x.note||x.excerpt||x.tabs?.map(t=>t.title).join(' · ')||x.url))
  if(x.url)info.firstChild.prepend(siteIcon(x.url))
- b.append(mark,info);root.append(b)
+ thumbnail(mark,x);b.append(mark,info);root.append(b)
  }
  const p=$('pages');p.replaceChildren()
  if(recent&&list.length)p.append(btn('View all saves →',()=>go(true)))
@@ -60,3 +60,24 @@ $('export').onclick=()=>{
 }
 chrome.storage.onChanged.addListener(load)
 load()
+function toggleLabel(){
+ $('previews').textContent='Thumbnails · '+(localStorage.thumbs==='yes'?'On':'Off')
+}
+toggleLabel()
+$('previews').onclick=()=>{
+ const enabled=localStorage.thumbs==='yes'
+ if(!enabled&&!confirm('Load social previews from platform image servers? They can see your IP and requested images. Compact view stays text-only with site icons.'))return
+ localStorage.thumbs=enabled?'no':'yes'
+ toggleLabel()
+ draw()
+}
+function thumbnail(mark,x){
+ if(view==='Compact'||!x.url||localStorage.thumbs!=='yes')return
+ const src=previewURL(x.url,x.image)
+ if(!src)return
+ const img=new Image()
+ img.alt=''
+ img.referrerPolicy='no-referrer'
+ img.onload=()=>{if(img.naturalWidth>48)mark.replaceChildren(img)}
+ img.src=src
+}
