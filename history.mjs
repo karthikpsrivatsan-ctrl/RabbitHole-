@@ -73,3 +73,16 @@ export async function readRange(api, startTime, endTime, valid) {
   }
   return { groups: sessions(rows), limited: hits.length > 1000 }
 }
+
+// Iterative pre-order traversal keeps long single-child trails off the call stack.
+export function* walk(roots) {
+  const stack = roots.map((node) => ({ node, depth: 0 })).reverse()
+  while (stack.length) {
+    const entry = stack.pop()
+    yield entry
+    const { node, depth } = entry
+    for (let i = node.children.length - 1; i >= 0; i--) {
+      stack.push({ node: node.children[i], parent: node, depth: depth + 1 })
+    }
+  }
+}

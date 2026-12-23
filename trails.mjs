@@ -1,29 +1,42 @@
 import { saveWithReview } from './duplicate.mjs'
 import { restoreTabs } from './actions.mjs'
-import { readRange, match, forest } from './history.mjs'
+import { readRange, match, forest, walk } from './history.mjs'
 let mapMode = false
-function branch(node) {
-  const wrap = make('div', '', 'branch')
-  const card = row(node.r)
-  wrap.append(card)
-  if (node.children.length) {
-    const children = make('div', '', 'children')
-    const toggle = button('−', () => {
-      children.hidden = !children.hidden
-      toggle.textContent = children.hidden ? '+' : '−'
-      toggle.setAttribute('aria-expanded', String(!children.hidden))
-    })
-    toggle.setAttribute('aria-label', 'Toggle related visits')
-    toggle.setAttribute('aria-expanded', 'true')
-    const reviewButton = button('Review branch', () => {
-      const collect = (n) => [n.r, ...n.children.flatMap(collect)]
-      review(collect(node))
-    })
-    card.append(toggle, reviewButton)
-    children.append(...node.children.map(branch))
-    wrap.append(children)
+function renderMap(map, roots) {
+  const containers = new Map()
+  for (const { node, parent, depth } of walk(roots)) {
+    const wrap = make('div', '', 'branch')
+    const card = row(node.r)
+    wrap.append(card)
+    const container = parent ? containers.get(parent) : map
+    container.append(wrap)
+    if (depth > 4) {
+      const context = make(
+        'small',
+        'Level ' + (depth + 1) + ' · From ' + parent.r.title,
+        'parent-label',
+      )
+      context.title = context.textContent
+      card.querySelector('div').append(context)
+    }
+    if (node.children.length) {
+      const children = make('div', '', depth < 4 ? 'children indent' : 'children')
+      containers.set(node, children)
+      const toggle = button('−', () => {
+        children.hidden = !children.hidden
+        toggle.textContent = children.hidden ? '+' : '−'
+        toggle.setAttribute('aria-expanded', String(!children.hidden))
+      })
+      toggle.setAttribute('aria-label', 'Toggle related visits')
+      toggle.setAttribute('aria-expanded', 'true')
+      const reviewButton = button('Review branch', () =>
+        review(Array.from(walk([node]), (entry) => entry.node.r)),
+      )
+      card.prepend(toggle)
+      card.append(reviewButton)
+      wrap.append(children)
+    }
   }
-  return wrap
 }
 const $ = (id) => document.getElementById(id)
 const permission = { permissions: ['history'] }
@@ -144,7 +157,7 @@ function draw(page = 0) {
         ),
       )
       const map = make('div', '', 'map')
-      map.append(...forest(current).map(branch))
+      renderMap(map, forest(current))
       root.append(map)
     } else {
       const timeline = make('div', '', 'timeline')

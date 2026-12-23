@@ -97,71 +97,63 @@ nav a:hover {
   border-left: 1px solid var(--path);
 }
 .map {
-  overflow: auto;
-  max-height: 62vh;
-  padding: 12px 0;
+  padding: 12px 2px;
+  --indent: clamp(10px, 2.7vw, 30px);
 }
-.branch {
-  display: flex;
-  align-items: center;
-  position: relative;
-  width: max-content;
-  padding: 9px 0;
-}
+.branch,
 .children {
+  min-width: 0;
+}
+.indent {
+  margin-left: calc(var(--indent) / 2);
+  border-left: 1px solid var(--edge);
+  padding-left: calc(var(--indent) / 2);
+}
+.branch > .row {
   position: relative;
-  padding-left: 44px;
-}
-.branch .row {
-  width: 265px;
-  flex-wrap: wrap;
-  gap: 3px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  padding: 12px;
-}
-.branch .row div {
-  flex-basis: 100%;
-  order: -1;
-}
-.branch .row a {
-  font-size: 17px;
-}
-.branch .row button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 6px 0;
   padding: 6px;
+  gap: 8px;
+  min-width: 0;
 }
-.children:before,
-.children > .branch:after,
-.children > .branch:before {
+.indent > .branch > .row::before {
   content: '';
   position: absolute;
-  border-color: var(--path);
-  border-style: solid;
-  border-width: 0;
+  right: 100%;
+  width: calc(var(--indent) / 2);
+  border-top: 1px solid var(--edge);
 }
-.children:before {
-  width: 22px;
-  left: 0;
-  top: 50%;
-  border-top-width: 1px;
+.branch .row a {
+  font-size: 18px;
 }
-.children > .branch:after {
-  left: -22px;
-  width: 22px;
-  top: 50%;
-  border-top-width: 1px;
+.branch .row div {
+  overflow: hidden;
 }
-.children > .branch:before {
-  left: -22px;
-  top: 0;
-  bottom: 0;
-  border-left-width: 1px;
+.branch small {
+  letter-spacing: 0.35px;
+  text-transform: none;
 }
-.children > .branch:first-child:before {
-  top: 50%;
+.parent-label {
+  font-size: 11px;
 }
-.children > .branch:last-child:before {
-  bottom: 50%;
+@media (max-width: 680px) {
+  .branch > .row {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .branch .row div {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .branch .row a {
+    font-size: 16px;
+  }
+  .branch .row time {
+    margin-right: auto;
+    font-size: 11px;
+  }
 }
 .branch .row:not(.hit) {
   background: var(--surface);

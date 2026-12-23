@@ -43,3 +43,15 @@ test('hide chained reloads while keeping the actual ancestor and activity time',
   assert.equal(forest(sessions(input.slice(1))[0])[0].r.visitId, '4')
   assert.equal(input[3].referringVisitId, '3')
 })
+
+import { walk } from '../history.mjs'
+test('long branches retain depth and parent context without recursive traversal', () => {
+  const chain = Array.from({ length: 3000 }, (_, i) => ({
+    visitId: String(i + 1),
+    referringVisitId: String(i),
+  }))
+  const order = Array.from(walk(forest(chain)))
+  assert.equal(order.length, 3000)
+  assert.equal(order.at(-1).depth, 2999)
+  assert.equal(order.at(-1).parent.r.visitId, '2999')
+})
