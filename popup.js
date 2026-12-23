@@ -1,3 +1,4 @@
+import { reviewTabs } from './permissions.mjs'
 const $ = (id) => document.getElementById(id)
 const db = chrome.storage.local
 $('open').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('library.html') })
@@ -8,9 +9,9 @@ let active,
   video = ''
 async function init() {
   $('save').disabled = true
-  const tabs = await chrome.tabs.query({ currentWindow: true })
-  active = tabs.find((t) => t.active)
-  items = tabs.filter((t) => /^https?:/.test(t.url))
+  ;[active] = await chrome.tabs.query({ currentWindow: true, active: true })
+  const supported = /^https?:\/\//i.test(active?.url)
+  $('mode').options[0].disabled = !supported
   if (active.groupId >= 0) {
     group = await chrome.tabGroups.get(active.groupId)
     $('mode').add(new Option('Current tab group', 'group'))
@@ -21,7 +22,7 @@ async function init() {
       .filter(Boolean),
   ))
     $('folders').append(new Option(f))
-  if (items.includes(active))
+  if (supported)
     try {
       const [{ result }] = await chrome.scripting.executeScript({
         target: { tabId: active.id },
@@ -49,13 +50,15 @@ async function init() {
         clip = 'At ' + result[1] + 's · ' + clip
       }
     } catch {}
-  if (!items.includes(active)) $('mode').value = 'link'
+  if (!supported) $('mode').value = 'link'
   $('mode').onchange = render
   render()
 }
 function render() {
   const m = $('mode').value
-  $('save').disabled = false
+  const snapshot = ['window', 'group'].includes(m)
+  $('permission').hidden = !snapshot
+  $('save').disabled = snapshot
   $('status').textContent = ''
   $('title').value =
     m === 'page'
@@ -70,7 +73,20 @@ function render() {
   $('url').disabled = m !== 'link'
   $('excerpt').textContent = m === 'page' ? clip : ''
   $('tabs').replaceChildren()
-  if (['window', 'group'].includes(m))
+}
+$('reviewTabs').onclick = async () => {
+  const m = $('mode').value
+  if (!['window', 'group'].includes(m)) return
+  $('reviewTabs').disabled = true
+  try {
+    const result = await reviewTabs(chrome, active.windowId)
+    if ($('mode').value !== m) return
+    if (!result) {
+      $('status').textContent = 'Tab access declined. You can still save a page or link.'
+      return
+    }
+    items = result
+    $('tabs').replaceChildren()
     for (const t of items.filter((t) => m === 'window' || t.groupId === group.id)) {
       const label = document.createElement('label'),
         c = document.createElement('input')
@@ -80,6 +96,17 @@ function render() {
       label.append(c, ' ' + t.title)
       $('tabs').append(label)
     }
+    if (!$('tabs').children.length) {
+      $('status').textContent = 'No web tabs available.'
+      return
+    }
+    $('permission').hidden = true
+    $('save').disabled = false
+  } catch (e) {
+    $('status').textContent = e.message
+  } finally {
+    $('reviewTabs').disabled = false
+  }
 }
 $('capture').onsubmit = async (e) => {
   e.preventDefault()

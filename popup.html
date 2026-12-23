@@ -16,6 +16,10 @@
     <input id="url" type="url" placeholder="https://…" hidden />
     <input id="title" required aria-label="Title" placeholder="Name this save" />
     <div id="excerpt"></div>
+    <div id="permission" hidden>
+      <p>To choose pages, allow access to the titles and URLs of open tabs.</p>
+      <button type="button" class="primary" id="reviewTabs">Review tabs</button>
+    </div>
     <div id="tabs"></div>
     <label for="note">Your note</label
     ><textarea id="note" placeholder="Why keep this?" rows="2"></textarea>
@@ -27,5 +31,5 @@
   </form>
   <p id="status" role="status"></p>
   <script src="social.js"></script>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
