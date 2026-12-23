@@ -1,8 +1,8 @@
-# RabbitHole-
+# RabbitHole
 
-An extension to - Save what matters. Find what you forgot. Retrace how you got there.
+Save the useful part of a page and return without the feed.
 
-## Try v0.4 on Chrome desktop
+## Try v0.4.1 on Chrome desktop
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
@@ -19,7 +19,7 @@ The library uses local Chrome storage. Export JSON before removing the extension
 
 ## Tests
 
-Run `node --test tests/*.mjs` with a current Node.js installation. The fixtures use synthetic history.
+Run `node --test tests/*.mjs` with a current Node.js installation. The fixtures use synthetic data. For development, install dev dependencies with npm install on Node.js 24, then use npm run lint and npm run format. Chrome runs the source directly without installation or a build.
 
 ## Website icons and social previews
 
