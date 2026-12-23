@@ -25,6 +25,7 @@ function draw(){
  mark.style.background=['#dadfca','#e7d9ed','#efd6c4','#d4e1e6'][domain(x).length%4]
  const info=el('div')
  info.append(el('small',domain(x)+'   ·   '+new Date(x.date).toLocaleDateString()+(x.folder?'   /   '+x.folder:'')),el('h3',x.title),el('span',x.note||x.excerpt||x.tabs?.map(t=>t.title).join(' · ')||x.url))
+ if(x.url)info.firstChild.prepend(siteIcon(x.url))
  b.append(mark,info);root.append(b)
  }
  const p=$('pages');p.replaceChildren()
@@ -38,7 +39,7 @@ $('q').oninput=$('collection').onchange=()=>{page=0;draw()}
 onkeydown=e=>{if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('q').focus()}}
 $('close').onclick=()=>dialog.close()
 function focusItem(x){
- $('source').textContent=domain(x);$('heading').textContent=x.title
+ $('source').textContent=domain(x);if(x.url)document.getElementById('source').prepend(siteIcon(x.url));$('heading').textContent=x.title
  $('text').textContent=x.excerpt||'';$('memo').value=x.note||'';$('folder').value=x.folder||''
  $('links').replaceChildren(...(x.tabs||[]).map(t=>btn(t.title+' ↗',()=>chrome.tabs.create({url:t.url}))))
  $('update').onclick=async()=>{await db.set({[x.id]:{...x,note:$('memo').value.trim(),folder:$('folder').value.trim()}});dialog.close()}

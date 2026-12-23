@@ -141,6 +141,7 @@ function row(r){
  link.href=r.url
  link.target='_blank'
  link.rel='noopener noreferrer'
+ link.prepend(siteIcon(r.url))
  info.append(link,make('small',site(r)))
  const b=button('Save',()=>save({title:r.title,url:r.url},b))
  box.append(make('time',clock(r)),info,b)
