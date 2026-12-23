@@ -294,3 +294,37 @@ nav a:hover {
 .popup #open {
   margin-left: auto;
 }
+
+#notices {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 94%);
+  z-index: 1;
+  max-height: 40vh;
+  overflow: auto;
+}
+.notice {
+  display: flex;
+  background: var(--ink);
+  color: var(--paper);
+  align-items: center;
+  padding: 5px 10px 5px 18px;
+  border-radius: 12px;
+  gap: 12px;
+  margin-top: 6px;
+}
+.notice > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.undo {
+  font-weight: bold;
+  text-decoration: underline;
+}
+.undo:hover {
+  background: transparent;
+}

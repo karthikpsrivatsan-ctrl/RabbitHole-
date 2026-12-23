@@ -83,3 +83,20 @@ test('only successful tab IDs are grouped and failed indices are reported', asyn
   assert.equal(result.failed[0].index, 1)
   assert.match(result.message, /2 of 3/)
 })
+
+test('undo respects the deadline and never overwrites a replacement', async () => {
+  const db = memory()
+  let now = 1
+  await saveRecord(db, page)
+  const undo = await deleteRecord(db, page, () => now)
+  now += 9999
+  await undo()
+  assert.deepEqual(db.data.old1, page)
+  const second = await deleteRecord(db, page, () => now)
+  await saveRecord(db, { ...page, title: 'Later' })
+  await assert.rejects(second(), /already/)
+  await db.remove(page.id)
+  now += 10000
+  await assert.rejects(second(), /expired/)
+  await assert.rejects(deleteRecord(db, page), /changed/)
+})

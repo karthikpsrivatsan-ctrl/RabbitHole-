@@ -2,11 +2,12 @@
 
 Save the useful part of a page and return without the feed.
 
-## Try v0.4.1 on Chrome desktop
+## Try v0.5.0 on Chrome desktop
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
 - Highlight text and right-click to save a passage, or use the popup for a page, pasted link, tab group or window.
+- For group and window saves choose Review tabs. Denying tab access still allows current-page and pasted-link saves. Chrome asks for confirmation in RabbitHole before restoring more than 15 tabs.
 - Open Library → Trails. Connect history only if you want to retrace past visits. Pick dates and click Show visits. Search titles and URLs, then explore a session.
 - Timeline orders visits. Journey map draws links only where Chrome supplies a referring visit in the same group. Missing links appear as separate roots. Collapse a branch or review the tabs before restoring them. Save preserves a page, and Save session preserves selected links.
 - Disconnect history from Trails to revoke access. That leaves deliberately saved library items intact.
@@ -15,7 +16,7 @@ In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select
 
 Chrome history is optional. The extension reads on opening Trails with permission or requesting dates. No background tracking or analytics. Results are held in page memory. Sessions are estimates split at local midnight or gaps longer than 20 minutes. Each lookup considers up to 1,000 URLs. Narrow the dates if needed. Searches match all words on an individual page title and URL. Page content and deleted history are unavailable.
 
-The library uses local Chrome storage. Export JSON before removing the extension. Exports can contain private URLs and notes. No import or cloud backup yet. Restoring opens live HTTP(S) links in a new group. Social saves preserve available text and links, not copies of media.
+The library uses local Chrome storage. Export JSON before removing the extension. Exports can contain private URLs and notes. Import accepts old JSON arrays and versioned backups. It adds new IDs only and skips invalid records, repeated IDs and conflicts. Keep the library open to undo a deletion within ten seconds. No cloud backups. Restoring opens live HTTP(S) links in a new group. Social saves preserve available text and links, not copies of media.
 
 ## Tests
 

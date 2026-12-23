@@ -7,8 +7,25 @@ export function saveRecord(db, item) {
   return db.set({ [item.id]: item })
 }
 
-export function deleteRecord(db, item) {
-  return db.remove(item.id)
+async function unchanged(db, item) {
+  const current = (await db.get(item.id))[item.id]
+  if (JSON.stringify(current) !== JSON.stringify(item))
+    throw Error('This save changed. Reopen it to use the current version.')
+}
+export async function editRecord(db, item, fields) {
+  await unchanged(db, item)
+  await saveRecord(db, { ...item, ...fields })
+}
+export async function deleteRecord(db, item, clock = Date.now) {
+  await unchanged(db, item)
+  await db.remove(item.id)
+  const deadline = clock() + 10000
+  return async () => {
+    if (clock() >= deadline) throw Error('Undo expired.')
+    if (Object.hasOwn(await db.get(item.id), item.id))
+      throw Error('Another save already uses this ID.')
+    await saveRecord(db, item)
+  }
 }
 
 export function exportJSON(items) {

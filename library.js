@@ -1,5 +1,5 @@
 import { previewURL } from './social.js'
-import { saveRecord, deleteRecord, exportJSON, restoreTabs } from './actions.mjs'
+import { writeLock, editRecord, deleteRecord, exportJSON, restoreTabs } from './actions.mjs'
 const $ = (id) => document.getElementById(id),
   db = chrome.storage.local,
   dialog = document.querySelector('dialog')
@@ -152,13 +152,36 @@ function focusItem(x) {
     ),
   )
   $('update').onclick = async () => {
-    await saveRecord(db, { ...x, note: $('memo').value.trim(), folder: $('folder').value.trim() })
-    dialog.close()
+    const fields = { note: $('memo').value.trim(), folder: $('folder').value.trim() }
+    try {
+      await writeLock(() => editRecord(db, x, fields))
+      dialog.close()
+    } catch (e) {
+      $('feedback').textContent = e.message
+    }
   }
   $('delete').onclick = async () => {
-    if (confirm('Delete this save permanently?')) {
-      await deleteRecord(db, x)
+    try {
+      const undo = await writeLock(() => deleteRecord(db, x))
       dialog.close()
+      const notice = el('div', '', 'notice')
+      const label = el('span', 'Deleted ' + (x.title || 'save'))
+      const restore = btn('Undo', async () => {
+        restore.disabled = true
+        try {
+          await writeLock(undo)
+          notice.remove()
+        } catch (e) {
+          label.textContent = e.message
+          restore.disabled = false
+        }
+      })
+      restore.className = 'undo'
+      notice.append(label, restore)
+      $('notices').append(notice)
+      setTimeout(() => notice.remove(), 10000)
+    } catch (e) {
+      $('feedback').textContent = e.message
     }
   }
   $('original').textContent = x.tabs ? 'Restore as new tab group ↗' : 'Open original ↗'
