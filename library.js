@@ -22,7 +22,7 @@ function draw(){
  if(!list.length)root.append(el('p',items.length?'No matching saves.':'Highlight a passage on a webpage and right-click → Save to RabbitHole.'))
  for(const x of list.slice(page*n,page*n+n)){
  const b=btn('',()=>focusItem(x)),mark=el('i',x.tabs?'▤':domain(x)[0].toUpperCase())
- mark.style.background=['#dadfca','#e7d9ed','#efd6c4','#d4e1e6'][domain(x).length%4]
+
  const info=el('div')
  info.append(el('small',domain(x)+'   ·   '+new Date(x.date).toLocaleDateString()+(x.folder?'   /   '+x.folder:'')),el('h3',x.title),el('span',x.note||x.excerpt||x.tabs?.map(t=>t.title).join(' · ')||x.url))
  if(x.url)info.firstChild.prepend(siteIcon(x.url))

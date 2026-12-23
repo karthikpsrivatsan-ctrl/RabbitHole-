@@ -1,10 +1,13 @@
-<!doctype html><meta charset=utf-8><title>RabbitHole</title><link rel=stylesheet href=style.css>
-<body class=popup><header><strong><img src=rabbit.png>RabbitHole</strong><button id=open>Library ↗</button></header>
+<!doctype html><meta charset=utf-8>
+<script src=theme.js></script>
+<link rel=stylesheet href=theme.css>
+<title>RabbitHole</title><link rel=stylesheet href=style.css>
+<body class=popup><header><strong><img src=mark.svg alt="">RabbitHole</strong><button id=open>Library ↗</button></header>
 <form id=capture>
 <select id=mode aria-label="Capture type"><option value=page>Current page</option><option value=link>Paste a link</option><option value=window>Window snapshot</option></select>
 <input id=url type=url placeholder="https://…" hidden>
 <input id=title required aria-label="Title" placeholder="Name this save">
 <div id=excerpt></div><div id=tabs></div>
-<textarea id=note placeholder="Why keep this?" rows=2></textarea>
-<input id=folder list=folders placeholder="Collection (optional)"><datalist id=folders></datalist>
+<label for=note>Your note</label><textarea id=note placeholder="Why keep this?" rows=2></textarea>
+<label for=folder>Collection</label><input id=folder list=folders placeholder="Collection (optional)"><datalist id=folders></datalist>
 <button class=primary id=save>Save</button></form><p id=status role=status></p><script src=social.js></script><script src=popup.js></script>
