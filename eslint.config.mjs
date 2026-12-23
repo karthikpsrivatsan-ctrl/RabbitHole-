@@ -1,5 +1,5 @@
 const browser =
-  'chrome document window localStorage matchMedia addEventListener URL Option Image Blob confirm setTimeout clearTimeout location getSelection importScripts siteIcon previewURL capturePreview crypto navigator onkeydown globalThis console requestAnimationFrame CSS'.split(
+  'structuredClone chrome document window localStorage matchMedia addEventListener URL Option Image Blob confirm setTimeout clearTimeout location getSelection importScripts siteIcon previewURL capturePreview crypto navigator onkeydown globalThis console requestAnimationFrame CSS'.split(
     ' ',
   )
 export default [

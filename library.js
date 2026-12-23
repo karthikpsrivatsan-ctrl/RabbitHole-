@@ -1,3 +1,4 @@
+import { saveRecord, deleteRecord, exportJSON, restoreTabs } from './actions.mjs'
 const $ = (id) => document.getElementById(id),
   db = chrome.storage.local,
   dialog = document.querySelector('dialog')
@@ -129,7 +130,7 @@ $('q').oninput = $('collection').onchange = () => {
   page = 0
   draw()
 }
-onkeydown = (e) => {
+window.onkeydown = (e) => {
   if (!dialog.open && (e.ctrlKey || e.metaKey) && e.key === 'k') {
     e.preventDefault()
     $('q').focus()
@@ -147,34 +148,26 @@ function focusItem(x) {
     ...(x.tabs || []).map((t) => btn(t.title + ' ↗', () => chrome.tabs.create({ url: t.url }))),
   )
   $('update').onclick = async () => {
-    await db.set({
-      [x.id]: { ...x, note: $('memo').value.trim(), folder: $('folder').value.trim() },
-    })
+    await saveRecord(db, { ...x, note: $('memo').value.trim(), folder: $('folder').value.trim() })
     dialog.close()
   }
   $('delete').onclick = async () => {
     if (confirm('Delete this save permanently?')) {
-      await db.remove(x.id)
+      await deleteRecord(db, x)
       dialog.close()
     }
   }
   $('original').textContent = x.tabs ? 'Restore as new tab group ↗' : 'Open original ↗'
   $('original').onclick = async () => {
     if (!x.tabs) return chrome.tabs.create({ url: x.url })
-    const tabIds = []
-    for (const t of x.tabs)
-      tabIds.push((await chrome.tabs.create({ url: t.url, active: false })).id)
-    const id = await chrome.tabs.group({ tabIds })
-    await chrome.tabGroups.update(id, { title: x.title, color: x.color || 'purple' })
+    await restoreTabs(chrome, x)
     dialog.close()
   }
   dialog.showModal()
 }
 $('export').onclick = () => {
   const a = el('a')
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }),
-  )
+  a.href = URL.createObjectURL(new Blob([exportJSON(items)], { type: 'application/json' }))
   a.download = 'RabbitHole.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
