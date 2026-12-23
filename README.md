@@ -2,11 +2,13 @@
 
 Save the useful part of a page and return without the feed.
 
-## Try v0.5.0 on Chrome desktop
+## Try v0.6.0 on Chrome desktop
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
 - Highlight text and right-click to save a passage, or use the popup for a page, pasted link, tab group or window.
+- Saving the same address offers Update save, Keep separate or Cancel. Updates add distinct highlights and video moments and append different notes. Earlier excerpts remain labelled as unknown. A right-click duplicate opens a local review tab. Review before closing it.
+- YouTube timestamps are best effort. During a detected ad, RabbitHole saves the original link without adding an ad time.
 - For group and window saves choose Review tabs. Denying tab access still allows current-page and pasted-link saves. Chrome asks for confirmation in RabbitHole before restoring more than 15 tabs.
 - Open Library → Trails. Connect history only if you want to retrace past visits. Pick dates and click Show visits. Search titles and URLs, then explore a session.
 - Timeline orders visits. Journey map draws links only where Chrome supplies a referring visit in the same group. Missing links appear as separate roots. Collapse a branch or review the tabs before restoring them. Save preserves a page, and Save session preserves selected links.

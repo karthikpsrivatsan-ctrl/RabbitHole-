@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RabbitHole",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Save the useful part of a page and return without the feed.",
   "optional_permissions": ["history", "tabs"],
   "permissions": ["favicon", "activeTab", "scripting", "storage", "tabGroups", "contextMenus"],

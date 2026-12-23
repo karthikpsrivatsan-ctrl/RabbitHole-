@@ -13,11 +13,28 @@ export function readPage() {
   let doc = document
   while (doc.activeElement?.tagName === 'IFRAME' && doc.activeElement.contentDocument)
     doc = doc.activeElement.contentDocument
+  const player = document.querySelector('#movie_player')
+  const video = player?.querySelector('video.html5-main-video')
+  // Fail closed if the player is missing, switching ads, or belongs to a different watch page.
+  const currentId = new URL(location.href).searchParams.get('v')
+  const playerId = player?.closest('[video-id]')?.getAttribute('video-id')
+  const advertising =
+    player?.matches('.ad-showing,.ad-interrupting') ||
+    player?.querySelector(
+      '.ytp-ad-player-overlay, .ytp-ad-skip-button-container:not([style*="display: none"])',
+    )
+  const content =
+    currentId &&
+    (!playerId || playerId === currentId) &&
+    !advertising &&
+    video &&
+    Number.isFinite(video.currentTime)
   return {
+    pageUrl: location.href,
     frameUrl: doc === document ? undefined : doc.URL,
     selection: String(doc.getSelection()).trim(),
     description,
-    seconds: Math.floor(document.querySelector('video')?.currentTime || 0),
+    seconds: content ? Math.floor(video.currentTime) : 0,
   }
 }
 
@@ -28,11 +45,12 @@ export async function capturePage(api, active) {
       target: { tabId: active.id },
       func: readPage,
     })
+    if (result.pageUrl && result.pageUrl !== active.url) return data
     if (result.selection) data.highlights = [highlight(result.selection, result.frameUrl)]
     if (result.description) data.description = result.description
     const u = new URL(active.url)
     if (
-      result.seconds &&
+      result.seconds > 0 &&
       /^(www\.|m\.)?youtube\.com$/.test(u.hostname) &&
       u.pathname === '/watch'
     ) {
