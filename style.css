@@ -1,9 +1,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 'Segoe UI',sans-serif}
-header,section,strong,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header,.toolbar,.brand,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 header{padding:18px 6%}
-strong{font-size:22px;letter-spacing:-1px}
-strong img{width:36px}
+.brand{font-size:22px;letter-spacing:-1px}
+.brand img{width:36px}
 button,input,select,textarea{color:inherit;font:inherit;border:0;background:transparent;padding:9px 12px;border-radius:9px}
 button,select{cursor:pointer}
 button:hover{background:var(--hover)}
@@ -17,14 +17,14 @@ h4,small{font:12px monospace;text-transform:uppercase;letter-spacing:1px;color:v
 h4{margin:18px 0 9px}
 #results button{display:flex;width:100%;text-align:left;align-items:center;gap:18px;border-radius:0;border-top:1px solid var(--line);padding:13px 4px;overflow:hidden}
 #results div{min-width:0;width:100%}
-i{background:var(--field);color:var(--subtle);display:grid;place-items:center;flex:none;width:62px;height:62px;font:italic 32px Georgia;border-radius:8px}
+.tile{background:var(--field);color:var(--subtle);display:grid;place-items:center;flex:none;width:62px;height:62px;font:italic 32px Georgia;border-radius:8px}
 h3,h2{font:normal 24px Georgia;margin:4px 0}
-span,h3,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-span{color:var(--subtle)}
+.summary,h3,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.summary{color:var(--subtle)}
 .Grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px}
 .Grid button{flex-direction:column}
-.Grid i{width:100%;aspect-ratio:16/9;height:auto}
-.Compact span,.Compact i{display:none}
+.Grid .tile{width:100%;aspect-ratio:16/9;height:auto}
+.Compact .summary,.Compact .tile{display:none}
 .Compact div{display:flex;align-items:center;gap:12px;flex-direction:row-reverse;justify-content:space-between}
 .Compact h3{font-size:18px}
 .Compact small{max-width:44%}
@@ -45,8 +45,8 @@ blockquote{margin:22px 0;white-space:pre-wrap;font:18px/1.6 Georgia}
 button:disabled{opacity:.5}
 .site-icon{width:17px;height:17px;vertical-align:middle;margin-right:7px;object-fit:contain}
 .site-icon[hidden]{display:none}
-i{overflow:hidden}
-i img{width:100%;height:100%;object-fit:cover}
+.tile{overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover}
 #views button,#previews{font-size:14px}
 nav a{color:inherit;text-decoration:none;padding:8px}
 #q:focus-visible{outline-color:var(--path)}

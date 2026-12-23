@@ -94,7 +94,7 @@ function draw(page=0){
  root.replaceChildren()
  $('back').hidden=!current
  if(current){
-  const bar=make('section')
+  const bar=make('section','','toolbar')
   bar.append(make('h2',day(current[0])+' · '+clock(current[0])+' – '+clock(current.at(-1))),button('Review '+current.length+' visits',()=>review(current)))
   root.append(bar)
   const controls=make('div')
