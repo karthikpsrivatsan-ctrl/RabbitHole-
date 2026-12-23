@@ -10,7 +10,28 @@ export function sessions(rows) {
       groups.push([])
     groups.at(-1).push(r)
   }
-  return groups.reverse()
+  return groups
+    .reverse()
+    .map(withoutReloads)
+    .filter((session) => session.length)
+}
+// Group first so reloads still count as activity. Follow only recorded IDs.
+function withoutReloads(rows) {
+  const redirects = new Map()
+  for (const r of rows) if (r.transition === 'reload') redirects.set(r.visitId, r.referringVisitId)
+  return rows
+    .filter((r) => r.transition !== 'reload')
+    .map((r) => {
+      let id = r.referringVisitId
+      if (!redirects.has(id)) return r
+      const path = new Set()
+      while (redirects.has(id)) {
+        if (path.has(id)) return { ...r, referringVisitId: '0' }
+        path.add(id)
+        id = redirects.get(id)
+      }
+      return { ...r, referringVisitId: id }
+    })
 }
 
 export function match(r, query) {

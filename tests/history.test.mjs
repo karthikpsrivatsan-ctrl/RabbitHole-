@@ -25,3 +25,21 @@ test('repeated visits and exclusive date bound', async () => {
   assert.ok(match(groups[0][0], 'GPU tools'))
   assert.ok(!match(groups[0][0], 'cpu'))
 })
+
+test('hide chained reloads while keeping the actual ancestor and activity time', () => {
+  const input = rows.map((r, i) => ({
+    ...r,
+    visitTime: start + i * 600000,
+    transition: i === 1 || i === 2 ? 'reload' : 'link',
+    referringVisitId: String(i),
+  }))
+  const [visible] = sessions(input)
+  assert.deepEqual(
+    visible.map((r) => r.visitId),
+    ['1', '4'],
+  )
+  assert.equal(forest(visible)[0].children[0].r.visitId, '4')
+  assert.deepEqual(sessions(input.slice(1, 3)), [])
+  assert.equal(forest(sessions(input.slice(1))[0])[0].r.visitId, '4')
+  assert.equal(input[3].referringVisitId, '3')
+})
