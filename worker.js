@@ -16,7 +16,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     id,
     url,
     title: url === tab.url ? tab.title : url,
-    excerpt: info.selectionText || '',
+    ...(info.selectionText ? { highlights: [{ text: info.selectionText }] } : {}),
     date: Date.now(),
   }
   if (url === tab.url) item.image = await capturePreview(tab.id, url)

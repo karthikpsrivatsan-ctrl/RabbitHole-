@@ -1,3 +1,4 @@
+import { summary } from './capture.mjs'
 import { previewURL } from './social.js'
 import { writeLock, editRecord, deleteRecord, exportJSON, restoreTabs } from './actions.mjs'
 const $ = (id) => document.getElementById(id),
@@ -41,6 +42,9 @@ function draw() {
           x.title,
           x.note,
           x.excerpt,
+          x.description,
+          ...(x.highlights || []).map((h) => h.text),
+          ...(x.moments || []),
           x.folder,
           ...(x.tabs || []).flatMap((y) => [y.title, y.url]),
         ]
@@ -89,11 +93,7 @@ function draw() {
           (x.folder ? '   /   ' + x.folder : ''),
       ),
       el('h3', x.title),
-      el(
-        'span',
-        x.note || x.excerpt || x.tabs?.map((t) => t.title).join(' · ') || x.url,
-        'summary',
-      ),
+      el('span', summary(x), 'summary'),
     )
     if (x.url) info.firstChild.prepend(siteIcon(x.url))
     thumbnail(mark, x)
@@ -143,7 +143,23 @@ function focusItem(x) {
   $('source').textContent = domain(x)
   if (x.url) document.getElementById('source').prepend(siteIcon(x.url))
   $('heading').textContent = x.title
-  $('text').textContent = x.excerpt || ''
+  const content = $('text')
+  content.replaceChildren()
+  if (x.description) content.append(el('small', 'Page description'), el('p', x.description))
+  if (x.excerpt)
+    content.append(el('small', 'Saved excerpt · origin unknown'), el('blockquote', x.excerpt))
+  if (x.highlights?.length) content.append(el('small', 'Your highlights'))
+  for (const h of x.highlights || []) content.append(el('blockquote', h.text))
+  for (const seconds of x.moments || []) {
+    const u = new URL(x.url)
+    u.searchParams.set('t', seconds + 's')
+    content.append(
+      btn(
+        'Open at ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' ↗',
+        () => chrome.tabs.create({ url: u.href }),
+      ),
+    )
+  }
   $('memo').value = x.note || ''
   $('folder').value = x.folder || ''
   $('links').replaceChildren(

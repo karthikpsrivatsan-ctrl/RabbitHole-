@@ -1,3 +1,4 @@
+import { capturePage, summary } from './capture.mjs'
 import { capturePreview } from './social.js'
 import { reviewTabs } from './permissions.mjs'
 const $ = (id) => document.getElementById(id)
@@ -7,7 +8,7 @@ let active,
   items = [],
   group,
   clip = '',
-  video = ''
+  pageData = {}
 async function init() {
   $('save').disabled = true
   ;[active] = await chrome.tabs.query({ currentWindow: true, active: true })
@@ -23,34 +24,12 @@ async function init() {
       .filter(Boolean),
   ))
     $('folders').append(new Option(f))
-  if (supported)
-    try {
-      const [{ result }] = await chrome.scripting.executeScript({
-        target: { tabId: active.id },
-        func: () => {
-          const get = (s) => document.querySelector(s)?.content
-          return [
-            String(getSelection()).trim().slice(0, 8000) ||
-              get('meta[property="og:description"]') ||
-              get('meta[name="description"]') ||
-              document.querySelector('article p')?.innerText.slice(0, 600) ||
-              '',
-            Math.floor(document.querySelector('video')?.currentTime || 0),
-          ]
-        },
-      })
-      clip = result[0]
-      if (
-        result[1] &&
-        /^(www\.|m\.)?youtube\.com$/.test(new URL(active.url).hostname) &&
-        new URL(active.url).pathname === '/watch'
-      ) {
-        const u = new URL(active.url)
-        u.searchParams.set('t', result[1] + 's')
-        video = u.href
-        clip = 'At ' + result[1] + 's · ' + clip
-      }
-    } catch {}
+  if (supported) {
+    pageData = await capturePage(chrome, active)
+    clip =
+      (pageData.moments ? 'At ' + pageData.moments[0] + 's · ' : '') +
+      (pageData.highlights || pageData.description ? summary(pageData) : '')
+  }
   if (!supported) $('mode').value = 'link'
   $('mode').onchange = render
   render()
@@ -121,10 +100,10 @@ $('capture').onsubmit = async (e) => {
     date: Date.now(),
   }
   if (m === 'page' || m === 'link') {
-    item.url = m === 'page' ? video || active.url : $('url').value
+    item.url = m === 'page' ? pageData.url : $('url').value
     if (!/^https?:\/\//i.test(item.url)) return ($('status').textContent = 'Enter a web link.')
     item.title ||= new URL(item.url).hostname
-    item.excerpt = m === 'page' ? clip : ''
+    if (m === 'page') Object.assign(item, pageData)
   } else {
     item.tabs = [...document.querySelectorAll(':checked')]
       .filter((c) => c.type === 'checkbox')

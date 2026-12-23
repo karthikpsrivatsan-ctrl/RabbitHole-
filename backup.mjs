@@ -18,7 +18,7 @@ const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
 const text = (x) => typeof x === 'string'
 const only = (x, keys) => object(x) && Object.keys(x).every((k) => keys.includes(k))
 const common = ['id', 'title', 'date', 'folder', 'note']
-const page = ['url', 'excerpt', 'image']
+const page = ['url', 'excerpt', 'image', 'description', 'highlights', 'moments']
 const validTab = (t) =>
   only(t, ['url', 'title']) && webURL(t.url) && (!('title' in t) || text(t.title))
 
@@ -43,6 +43,18 @@ export function validRecord(r) {
       (!('color' in r) || colors.includes(r.color))
     )
   if (!only(r, [...common, ...page]) || !webURL(r.url)) return false
+  if ('description' in r && !text(r.description)) return false
+  if (
+    'highlights' in r &&
+    (!Array.isArray(r.highlights) ||
+      !r.highlights.every((h) => only(h, ['text']) && text(h.text) && h.text.trim()))
+  )
+    return false
+  if (
+    'moments' in r &&
+    (!Array.isArray(r.moments) || !r.moments.every((s) => Number.isSafeInteger(s) && s >= 0))
+  )
+    return false
   return !r.image || (webURL(r.image) && previewURL(r.url, r.image) === r.image)
 }
 
