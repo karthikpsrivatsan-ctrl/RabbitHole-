@@ -1,3 +1,4 @@
+import { restoreTabs } from './actions.mjs'
 import { readRange, match, forest } from './history.mjs'
 let mapMode = false
 function branch(node) {
@@ -223,12 +224,15 @@ function review(rows) {
       if (key === 'snapshot') return save({ title: name, tabs }, b)
       b.disabled = true
       try {
-        const tabIds = []
-        for (const t of tabs)
-          tabIds.push((await chrome.tabs.create({ url: t.url, active: false })).id)
-        const id = await chrome.tabs.group({ tabIds })
-        await chrome.tabGroups.update(id, { title: name, color: 'purple' })
-        modal.close()
+        const result = await restoreTabs(chrome, { tabs, title: name })
+        if (result.cancelled) return
+        if (result.message) {
+          checks.forEach((label, i) => {
+            if (tabs.includes(entries[i]))
+              label.firstChild.checked = result.failed.some((f) => tabs[f.index] === entries[i])
+          })
+          $('warning').textContent = result.message
+        } else modal.close()
       } catch (e) {
         $('warning').textContent = e.message
       } finally {

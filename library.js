@@ -139,6 +139,7 @@ window.onkeydown = (e) => {
 }
 $('close').onclick = () => dialog.close()
 function focusItem(x) {
+  $('feedback').textContent = ''
   $('source').textContent = domain(x)
   if (x.url) document.getElementById('source').prepend(siteIcon(x.url))
   $('heading').textContent = x.title
@@ -162,9 +163,22 @@ function focusItem(x) {
   }
   $('original').textContent = x.tabs ? 'Restore as new tab group ↗' : 'Open original ↗'
   $('original').onclick = async () => {
-    if (!x.tabs) return chrome.tabs.create({ url: x.url })
-    await restoreTabs(chrome, x)
-    dialog.close()
+    const b = $('original')
+    b.disabled = true
+    try {
+      if (!x.tabs) return await chrome.tabs.create({ url: x.url })
+      const result = await restoreTabs(chrome, x)
+      if (result.cancelled) return
+      if (result.message) {
+        $('feedback').textContent = result.message
+        return
+      }
+      dialog.close()
+    } catch (e) {
+      $('feedback').textContent = e.message
+    } finally {
+      b.disabled = false
+    }
   }
   dialog.showModal()
 }
