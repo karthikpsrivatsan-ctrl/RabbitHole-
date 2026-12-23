@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>RabbitHole · Trails</title>
+<link rel=stylesheet href=style.css><link rel=stylesheet href=trails.css>
+<header><strong><img src=rabbit.png>RabbitHole</strong><nav><a href=library.html>Library</a><b>Trails</b><button id=forget hidden>Disconnect history</button></nav></header>
+<main>
+<div id=gate><h1>Retrace your steps.</h1><p>Allow Chrome history access to look up past visits on this device. Trails only reads when you open this page or change the dates. Only pages you explicitly save enter your library.</p><button class=primary id=allow>Connect Chrome history</button></div>
+<div hidden id=panel>
+<input id=q type=search placeholder="Search visited titles and URLs" autofocus>
+<section><div><label>From <input type=date id=start></label> <label>To <input type=date id=end></label> <button id=refresh>Show visits</button></div><button id=back hidden>← All sessions</button></section>
+<p id=status role=status></p><div id=body></div>
+</div><p id=error role=alert></p></main>
+<dialog><button style="float:right" id=close>Close ×</button><h2>Review tabs</h2><div id=choices></div><button class=primary id=restore>Restore selected</button><button id=snapshot>Save session</button><p id=warning></p></dialog>
+<script type=module src=trails.mjs></script>
