@@ -2,7 +2,7 @@
 
 Save the useful part of a page and return without the feed.
 
-## Try v0.7.0 on Chrome desktop
+## Try v0.8.0 on Chrome desktop
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
