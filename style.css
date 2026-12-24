@@ -328,3 +328,29 @@ nav a:hover {
 .undo:hover {
   background: transparent;
 }
+
+#welcome {
+  font-size: 13px;
+  margin-bottom: 12px;
+  color: var(--subtle);
+}
+#welcome[open] {
+  background: var(--field);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+#welcome summary {
+  cursor: pointer;
+}
+#welcome p {
+  margin: 6px 0;
+}
+#welcome button {
+  padding: 4px 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+kbd {
+  font-size: 12px;
+  font-weight: bold;
+}

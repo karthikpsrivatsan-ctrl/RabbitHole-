@@ -7,5 +7,11 @@
   "permissions": ["favicon", "activeTab", "scripting", "storage", "tabGroups", "contextMenus"],
   "icons": { "128": "rabbit.png" },
   "action": { "default_popup": "popup.html" },
-  "background": { "service_worker": "worker.js", "type": "module" }
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "commands": {
+    "quick-save": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Save this page or selected text to RabbitHole"
+    }
+  }
 }

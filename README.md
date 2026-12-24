@@ -6,6 +6,7 @@ Save the useful part of a page and return without the feed.
 
 In `chrome://extensions`, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. If you already use RabbitHole from this folder, click Reload and reopen Library. Keep the existing extension installed to preserve its local storage.
 
+- Press **Alt+Shift+S** for a quick save on a web page, including its selected text when available. Check or reassign it in `chrome://extensions/shortcuts` if Chrome has a conflict. A check mark means saved, a question mark opens duplicate review and an exclamation point means capture failed. The popup’s Quick guide is always available.
 - Highlight text and right-click to save a passage, or use the popup for a page, pasted link, tab group or window.
 - Saving the same address offers Update save, Keep separate or Cancel. Updates add distinct highlights and video moments and append different notes. Earlier excerpts remain labelled as unknown. A right-click duplicate opens a local review tab. Review before closing it.
 - YouTube timestamps are best effort. During a detected ad, RabbitHole saves the original link without adding an ad time.

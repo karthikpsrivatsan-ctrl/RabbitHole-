@@ -19,11 +19,25 @@ async function init() {
     group = await chrome.tabGroups.get(active.groupId)
     $('mode').add(new Option('Current tab group', 'group'))
   }
-  for (const f of new Set(
-    Object.values(await db.get())
-      .map((x) => x.folder)
-      .filter(Boolean),
-  ))
+  const saved = Object.values(await db.get())
+  const welcome = $('welcome')
+  welcome.open = !saved.length && !localStorage.guideSeen
+  $('dismiss').onclick = () => {
+    welcome.open = false
+    localStorage.guideSeen = '1'
+  }
+  welcome.ontoggle = () => {
+    if (!welcome.open) localStorage.guideSeen = '1'
+  }
+  chrome.commands
+    ?.getAll()
+    .then((commands) => {
+      $('shortcut').textContent =
+        commands.find((c) => c.name === 'quick-save')?.shortcut ||
+        'a shortcut set at chrome://extensions/shortcuts'
+    })
+    .catch(() => {})
+  for (const f of new Set(saved.map((x) => x.folder).filter(Boolean)))
     $('folders').append(new Option(f))
   if (supported) {
     pageData = await capturePage(chrome, active)

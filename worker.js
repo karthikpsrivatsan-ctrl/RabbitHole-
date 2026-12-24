@@ -1,5 +1,5 @@
 import { persist } from './saves.mjs'
-import { linkTitle, highlight } from './capture.mjs'
+import { linkTitle, highlight, capturePage } from './capture.mjs'
 import { capturePreview } from './social.js'
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
@@ -25,6 +25,23 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     date: Date.now(),
   }
   if (url === tab.url) item.image = await capturePreview(tab.id, url)
+  await finish(tab, item)
+})
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== 'quick-save') return
+  const active = tab || (await chrome.tabs.query({ currentWindow: true, active: true }))[0]
+  if (!active?.id) return
+  if (!/^https?:\/\//i.test(active.url)) return badge(active, '!')
+  const data = await capturePage(chrome, active)
+  await finish(active, {
+    id: crypto.randomUUID(),
+    title: active.title || new URL(active.url).hostname,
+    date: Date.now(),
+    ...data,
+    image: await capturePreview(active.id, data.url),
+  })
+})
+async function finish(tab, item) {
   let text = '✓'
   try {
     const result = await persist(item)
@@ -42,6 +59,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   } catch {
     text = '!'
   }
-  await chrome.action.setBadgeText({ tabId: tab.id, text })
+  await badge(tab, text)
+}
+async function badge(tab, text) {
+  await chrome.action.setBadgeText({ tabId: tab.id, text }).catch(() => {})
   setTimeout(() => chrome.action.setBadgeText({ tabId: tab.id, text: '' }).catch(() => {}), 1800)
-})
+}
